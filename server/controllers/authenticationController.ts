@@ -40,14 +40,26 @@ export const login = async (req: Request, res: Response) => {
 
 export const signup = async (req: Request, res: Response) => {
   try {
-    const { email, password } = req.body;
+    const { name, email, password } = req.body;
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const data = {
-      email,
-      password: hashedPassword,
-    };
+    const data = { name, email, password: hashedPassword };
 
-    await userModel.insertOne(data);
-  } catch (error) {}
+    // console.log(`Email: ${email};  Hashed Password: ${hashedPassword}`);
+
+    await userModel.create(data);
+    return res.json({
+      success: true,
+      message: 'SignUp Successfully',
+    });
+  } catch (error) {
+    const err = error as Error;
+
+    console.error('Signup Error:', err);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Internal Server Error during signup.',
+    });
+  }
 };
