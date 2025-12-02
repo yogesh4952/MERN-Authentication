@@ -1,7 +1,9 @@
 import type { Request, Response } from 'express';
 import userModel from '../models/user.js';
-
 import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import dotenv from 'dotenv';
+dotenv.config();
 
 export const login = async (req: Request, res: Response) => {
   try {
@@ -13,25 +15,36 @@ export const login = async (req: Request, res: Response) => {
         message: 'Required Field is empty',
       });
 
-    const findEmail = await userModel.findOne({ email: email });
-    if (!findEmail)
+    const findUser = await userModel.findOne({ email: email });
+    if (!findUser)
       return res.json({
         success: false,
         message: 'Email not found in db',
       });
 
-    const match = await bcrypt.compare(password, findEmail.password);
-    if (match) {
-      return res.json({
-        success: true,
-        message: 'Login Successfully',
-      });
-    } else {
+    const match = await bcrypt.compare(password, findUser.password);
+    if (!match) {
       return res.json({
         success: false,
         message: "Password doesn't match !!! Please try again",
       });
     }
+
+    const secret = process.env.JWT_SECRET as string;
+    const token = jwt.sign(
+      {
+        id: findUser._id,
+      },
+      secret,
+      { expiresIn: '3d' }
+    );
+
+    res.cookie('authtoken', token, {
+      httpOnly: true,
+      secure: true,
+    });
+
+    return res.json({ message: 'Logged in', success: true });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server Error' });
@@ -61,5 +74,24 @@ export const signup = async (req: Request, res: Response) => {
       success: false,
       message: 'Internal Server Error during signup.',
     });
+  }
+};
+
+export const logout = async (req: Request, res: Response) => {
+  try {
+    res.clearCookie('authtoken', {
+      httpOnly: true,
+      secure: true,
+    });
+    res.clearCookie('jwttoken', {
+      httpOnly: true,
+      secure: true,
+    });
+
+    return res.json({ success: true, message: 'Logged Out' });
+  } catch (error) {
+    if (error instanceof Error)
+      return res.json({ success: true, message: error.message });
+    return res.json({ success: true, message: 'Internal Server Error' });
   }
 };
