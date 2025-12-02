@@ -42,6 +42,7 @@ export const login = async (req: Request, res: Response) => {
     res.cookie('authtoken', token, {
       httpOnly: true,
       secure: true,
+      sameSite: 'lax',
     });
 
     return res.json({ message: 'Logged in', success: true });

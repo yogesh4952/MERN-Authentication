@@ -1,104 +1,146 @@
-import { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import myImage from './assets/nasa-rTZW4f02zY8-unsplash.jpg';
 import './App.css';
+import toast, { Toaster } from 'react-hot-toast';
+import axiosInstance from './axiosInstance';
 
-// 1. Use a single state object for form data
-interface AuthForm {
-  username: string;
-  email: string;
-  password: string;
-}
-
-function App() {
-  // 2. Use a single state variable for view mode
-  const [mode, setMode] = useState<'login' | 'signup'>('signup');
-  const [formData, setFormData] = useState<AuthForm>({
-    username: '',
-    email: '',
-    password: '',
+const App = () => {
+  const [mode, setMode] = useState<'login' | 'signup'>(() => {
+    const savedMode = localStorage.getItem('mode') as 'login' | 'signup';
+    return savedMode || 'login';
   });
+  const [name, setName] = useState<string>('');
+  const [email, setEmail] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
 
-  // Handler for all input changes (implements controlled components)
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+  const handleSumbit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setName('');
+    setEmail('');
+    setPassword('');
   };
 
-  // 3. Centralized submission handler with event.preventDefault()
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault(); // CRITICAL: Stop the page from reloading
+  console.log(name);
+  const handleLogin = async () => {
+    try {
+      const response = await axiosInstance.post(
+        '/auth/login',
+        {
+          email,
+          password,
+        },
+        { withCredentials: true }
+      );
 
-    // Determine the action based on the current mode
-    if (mode === 'signup') {
-      console.log('Submitting Signup:', formData);
-      // **TODO: Call your signup API endpoint here**
-    } else {
-      console.log('Submitting Login:', formData.email, formData.password);
-      // **TODO: Call your login API endpoint here**
+      console.log(response);
+      toast.success('Login Successfull');
+    } catch (error) {
+      if (error instanceof Error) toast.error(error.message);
+      toast.error('Login unsuccesfull');
     }
-
-    // Clear the password field after submission attempt for security
-    setFormData((prev) => ({ ...prev, password: '' }));
   };
 
-  const isLoginMode = mode === 'login';
+  const handleSignup = async () => {};
+
+  useEffect(() => {
+    localStorage.setItem('mode', mode);
+  }, [mode]);
 
   return (
-    // Attach the submit handler to the form
-    <form onSubmit={handleSubmit}>
-      <h2>{isLoginMode ? 'Login' : 'Sign Up'}</h2>
-
-      {/* Conditional rendering based on mode */}
-      {!isLoginMode && (
-        <div>
-          <label htmlFor='username'>UserName:</label>
-          <input
-            type='text'
-            name='username'
-            id='username'
-            value={formData.username}
-            onChange={handleChange}
-          />
-        </div>
-      )}
-
+    <div className='flex bg-slate-900 text-white '>
       <div>
-        <label htmlFor='email'>Email:</label>
-        <input
-          type='email'
-          name='email'
-          id='email'
-          value={formData.email}
-          onChange={handleChange}
+        <Toaster />
+      </div>
+      {/* Left */}
+      <div className='w-[50vw] px-4 py-2 mt-10'>
+        <h1 className='text-right'>
+          Already member?{' '}
+          <button
+            className='text-blue-500'
+            onClick={() => {
+              setMode('login');
+            }}
+          >
+            SignIn
+          </button>
+        </h1>
+
+        <form onSubmit={handleSumbit} className='mt-16 ml-10 '>
+          <h1 className='text-3xl font-medium capitalize mb-5 underline '>
+            {mode}
+          </h1>
+
+          {mode === 'login' ? (
+            <></>
+          ) : (
+            <>
+              <label htmlFor='name' className='text-lg '>
+                Name:
+              </label>
+              <br />
+              <input
+                className='border-2 outline-none rounded-lg w-[60%] px-4 py-1 focus:border-blue-700'
+                type='text'
+                name='name'
+                value={name}
+                id='name'
+                onChange={(e) => setName(e.target.value)}
+              />
+            </>
+          )}
+
+          <div className='mt-4'>
+            <label htmlFor='email' className='text-lg'>
+              Email:
+            </label>
+            <br />
+            <input
+              className='border-2 outline-none rounded-lg px-4 py-1 focus:border-blue-700 w-[60%]'
+              type='email'
+              name='email'
+              id='email'
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className='mt-4'>
+            <label htmlFor='password' className='text-lg'>
+              password:
+            </label>
+            <br />
+            <input
+              className='border-2 outline-none rounded-lg px-4 py-1 focus:border-blue-700 w-[60%]'
+              type='password'
+              name='password'
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              id='password'
+              required
+            />
+          </div>
+
+          <button
+            type='submit'
+            onClick={mode === 'login' ? handleLogin : handleSignup}
+            className='px-4 py-2 border  mt-5 text-lg capitalize cursor-pointer hover:bg-blue-500 hover:text-white hover:border-none rounded-xl shadow-2xl'
+          >
+            {mode}
+          </button>
+        </form>
+      </div>
+
+      {/* Right */}
+      <div className='w-[50vw] h-screen '>
+        <img
+          src={myImage}
+          alt='Loading...'
+          className='list-image-none bg-center bg-contain w-full h-full'
         />
       </div>
-
-      <div>
-        <label htmlFor='password'>Password:</label>
-        <input
-          type='password'
-          name='password'
-          id='password'
-          value={formData.password}
-          onChange={handleChange}
-        />
-      </div>
-
-      <div>
-        {/* Button to submit the form */}
-        <button type='submit'>{isLoginMode ? 'Login' : 'Sign Up'}</button>
-
-        {/* Buttons to switch modes (type="button" prevents submission) */}
-        <button
-          type='button'
-          onClick={() => setMode(isLoginMode ? 'signup' : 'login')}
-        >
-          {isLoginMode ? 'Switch to Sign Up' : 'Switch to Login'}
-        </button>
-      </div>
-    </form>
+    </div>
   );
-}
+};
 
 export default App;
