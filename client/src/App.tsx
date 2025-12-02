@@ -32,15 +32,40 @@ const App = () => {
         { withCredentials: true }
       );
 
-      console.log(response);
-      toast.success('Login Successfull');
+      if (response.statusText === 'OK') {
+        toast.success('Login Successfull');
+      } else {
+        toast.error('Error while login');
+      }
     } catch (error) {
       if (error instanceof Error) toast.error(error.message);
-      toast.error('Login unsuccesfull');
+      toast.error('Internal server error');
     }
   };
 
-  const handleSignup = async () => {};
+  const handleSignup = async () => {
+    try {
+      const response = await axiosInstance.post(
+        '/auth/signup',
+        {
+          name,
+          email,
+          password,
+        },
+        { withCredentials: true }
+      );
+
+      if (response.statusText === 'OK') {
+        toast.success('Account created successfully');
+        setMode('login');
+      } else {
+        toast.error('Error while login');
+      }
+    } catch (error) {
+      if (error instanceof Error) toast.error(error.message);
+      else toast.error('Internal server Error');
+    }
+  };
 
   useEffect(() => {
     localStorage.setItem('mode', mode);
@@ -54,15 +79,31 @@ const App = () => {
       {/* Left */}
       <div className='w-[50vw] px-4 py-2 mt-10'>
         <h1 className='text-right'>
-          Already member?{' '}
-          <button
-            className='text-blue-500'
-            onClick={() => {
-              setMode('login');
-            }}
-          >
-            SignIn
-          </button>
+          {mode === 'login' ? (
+            <>
+              Create new account{' '}
+              <button
+                className='text-blue-500 cursor-pointer'
+                onClick={() => {
+                  setMode('signup');
+                }}
+              >
+                SignUp
+              </button>
+            </>
+          ) : (
+            <>
+              Already member?{' '}
+              <button
+                className='text-blue-500 cursor-pointer'
+                onClick={() => {
+                  setMode('login');
+                }}
+              >
+                login
+              </button>
+            </>
+          )}
         </h1>
 
         <form onSubmit={handleSumbit} className='mt-16 ml-10 '>
