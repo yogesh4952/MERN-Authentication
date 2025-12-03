@@ -20,6 +20,7 @@ app.get('/', (req: Request, res: Response) => {
   res.send('I am live');
 });
 
-app.listen(4000, () => {
-  console.log(`http://localhost:4000`);
+const port = process.env.PORT;
+app.listen(port, () => {
+  console.log(`http://localhost:${port}`);
 });
