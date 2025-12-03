@@ -135,3 +135,8 @@ All endpoints are prefixed with `/api`.
 ## 📝 Contributions
 
 Feel free to open issues or submit pull requests. If you're contributing code, please ensure it adheres to the existing TypeScript conventions and include unit/integration tests for new features.
+
+
+# NOTE 
+ This project focused on strong backend foundation rather than frontend. Using the backend code we can easily scale the code as per our need. Frontend is just for showcase.
+ Made frontend to check the backend in client and show the integration of frontend and backend
